@@ -2,6 +2,7 @@ package com.knowledgevault.note.service;
 
 import com.knowledgevault.note.api.CreateNoteRequest;
 import com.knowledgevault.note.api.NoteResponse;
+import com.knowledgevault.note.api.UpdateNoteRequest;
 import com.knowledgevault.note.domain.Note;
 import com.knowledgevault.note.repository.NoteRepository;
 import org.springframework.stereotype.Service;
@@ -48,6 +49,19 @@ public class NoteService {
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    public NoteResponse update(UUID id, UpdateNoteRequest request) {
+        Note note = noteRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Note not found: " + id));
+
+        note.setTitle(request.getTitle().trim());
+        note.setContent(request.getContent().trim());
+        note.setNoteDate(request.getNoteDate());
+        note.setUnderstandingLevel(request.getUnderstandingLevel());
+
+        Note updated = noteRepository.save(note);
+        return toResponse(updated);
     }
 
     private NoteResponse toResponse(Note note) {

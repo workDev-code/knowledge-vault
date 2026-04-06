@@ -25,8 +25,12 @@ async function handleResponse<T>(response: Response): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export async function getNotes(): Promise<Note[]> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/notes`, {
+export async function getNotes(noteDate?: string): Promise<Note[]> {
+  const url = noteDate
+    ? `${API_BASE_URL}/api/v1/notes?noteDate=${encodeURIComponent(noteDate)}`
+    : `${API_BASE_URL}/api/v1/notes`;
+
+  const response = await fetch(url, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -37,9 +41,33 @@ export async function getNotes(): Promise<Note[]> {
   return handleResponse<Note[]>(response);
 }
 
+export async function getNoteById(id: string): Promise<Note> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/notes/${id}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
+  });
+
+  return handleResponse<Note>(response);
+}
+
 export async function createNote(payload: CreateNotePayload): Promise<Note> {
   const response = await fetch(`${API_BASE_URL}/api/v1/notes`, {
     method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  return handleResponse<Note>(response);
+}
+
+export async function updateNote(id: string, payload: CreateNotePayload): Promise<Note> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/notes/${id}`, {
+    method: "PUT",
     headers: {
       "Content-Type": "application/json",
     },

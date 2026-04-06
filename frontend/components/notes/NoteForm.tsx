@@ -9,6 +9,8 @@ type NoteFormProps = {
 };
 
 const today = new Date().toISOString().slice(0, 10);
+const fieldClassName =
+  "w-full rounded-xl border border-borderSoft bg-surface px-4 py-3 text-textMain placeholder-textMuted focus:outline-none focus:ring-2 focus:ring-primary";
 
 export function NoteForm({ onSubmit, submitting = false }: NoteFormProps) {
   const [title, setTitle] = useState("");
@@ -19,9 +21,7 @@ export function NoteForm({ onSubmit, submitting = false }: NoteFormProps) {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!title.trim() || !content.trim()) {
-      return;
-    }
+    if (!title.trim() || !content.trim()) return;
 
     await onSubmit({
       title: title.trim(),
@@ -33,51 +33,41 @@ export function NoteForm({ onSubmit, submitting = false }: NoteFormProps) {
     setTitle("");
     setContent("");
     setUnderstandingLevel("basic");
+    setNoteDate(today);
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-4">
+    <form onSubmit={handleSubmit} className="grid gap-5">
       <div className="space-y-2">
-        <label className="block text-textSoft font-medium">Title</label>
+        <label className="block text-sm font-medium text-textSoft">Title</label>
         <input
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           placeholder="What did you learn today?"
-          className="w-full px-3 py-2 bg-surface border border-borderSoft rounded-lg text-textMain placeholder-textMuted focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+          className={fieldClassName}
         />
       </div>
 
       <div className="space-y-2">
-        <label className="block text-textSoft font-medium">Content</label>
+        <label className="block text-sm font-medium text-textSoft">Content</label>
         <textarea
           value={content}
           onChange={(event) => setContent(event.target.value)}
           placeholder="Write the knowledge note here..."
-          rows={8}
-          className="w-full px-3 py-2 bg-surface border border-borderSoft rounded-lg text-textMain placeholder-textMuted focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-vertical"
+          rows={7}
+          className={`${fieldClassName} resize-y`}
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <label className="block text-textSoft font-medium">Note Date</label>
-          <input
-            type="date"
-            value={noteDate}
-            onChange={(event) => setNoteDate(event.target.value)}
-            className="w-full px-3 py-2 bg-surface border border-borderSoft rounded-lg text-textMain focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-          />
+          <label className="block text-sm font-medium text-textSoft">Note Date</label>
+          <input type="date" value={noteDate} onChange={(event) => setNoteDate(event.target.value)} className={fieldClassName} />
         </div>
 
         <div className="space-y-2">
-          <label className="block text-textSoft font-medium">
-            Understanding Level
-          </label>
-          <select
-            value={understandingLevel}
-            onChange={(event) => setUnderstandingLevel(event.target.value)}
-            className="w-full px-3 py-2 bg-surface border border-borderSoft rounded-lg text-textMain focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-          >
+          <label className="block text-sm font-medium text-textSoft">Understanding Level</label>
+          <select value={understandingLevel} onChange={(event) => setUnderstandingLevel(event.target.value)} className={fieldClassName}>
             <option value="basic">Basic</option>
             <option value="intermediate">Intermediate</option>
             <option value="advanced">Advanced</option>
@@ -88,10 +78,10 @@ export function NoteForm({ onSubmit, submitting = false }: NoteFormProps) {
       <button
         type="submit"
         disabled={submitting}
-        className={`w-full py-3 px-4 rounded-lg font-semibold transition-colors duration-200 ${
+        className={`w-full rounded-xl px-4 py-3 font-semibold transition ${
           submitting
-            ? "bg-surfaceSoft text-textMuted cursor-not-allowed"
-            : "bg-primary hover:bg-primaryStrong text-textMain shadow-glow"
+            ? "cursor-not-allowed bg-surfaceSoft text-textMuted"
+            : "bg-primaryStrong text-white hover:bg-primary"
         }`}
       >
         {submitting ? "Saving..." : "Save Note"}
